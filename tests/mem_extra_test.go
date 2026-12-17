@@ -105,7 +105,7 @@ func TestMemExtra(t *testing.T) {
 
 	t.Run("Query Columns()", func(t *testing.T) {
 		conn := mem.New()
-		q := storage.Query{Action: storage.ActionReadAll, Table: "extra_dummy"}
+		q := storage.Query{Action: storage.ActionReadAll, Table: "extra_dummy", Columns: storage.Columns(ExtraDummyModel.Fields)}
 		plan, _ := conn.Compile(q, &ExtraDummy{})
 		rows, err := conn.Query(plan.Query, plan.Args...)
 		if err != nil {
@@ -165,6 +165,7 @@ func TestMemExtra(t *testing.T) {
 			q := storage.Query{
 				Action:     storage.ActionReadAll,
 				Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 				Conditions: []storage.Condition{storage.Like("name", tc.pattern)},
 			}
 			plan, _ := conn.Compile(q, &ExtraDummy{})
@@ -207,6 +208,7 @@ func TestMemExtra(t *testing.T) {
 		q := storage.Query{
 			Action:     storage.ActionReadAll,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.Gt("qty", float64(15.5))},
 		}
 		plan, _ := conn.Compile(q, &ExtraDummy{})
@@ -229,6 +231,7 @@ func TestMemExtra(t *testing.T) {
 		q2 := storage.Query{
 			Action:     storage.ActionReadAll,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.Gt("qty", float32(15.5))},
 		}
 		plan2, _ := conn.Compile(q2, &ExtraDummy{})
@@ -248,6 +251,7 @@ func TestMemExtra(t *testing.T) {
 		q3 := storage.Query{
 			Action:     storage.ActionReadAll,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.Gt("qty", int32(15))},
 		}
 		plan3, _ := conn.Compile(q3, &ExtraDummy{})
@@ -267,6 +271,7 @@ func TestMemExtra(t *testing.T) {
 		q4 := storage.Query{
 			Action:     storage.ActionReadAll,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.Eq("name", []byte("val1"))},
 		}
 		plan4, _ := conn.Compile(q4, &ExtraDummy{})
@@ -286,6 +291,7 @@ func TestMemExtra(t *testing.T) {
 		q5 := storage.Query{
 			Action:     storage.ActionReadAll,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.Gt("name", "val1")},
 		}
 		plan5, _ := conn.Compile(q5, &ExtraDummy{})
@@ -305,6 +311,7 @@ func TestMemExtra(t *testing.T) {
 		q6 := storage.Query{
 			Action:     storage.ActionReadAll,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.Eq("qty", true)},
 		}
 		plan6, _ := conn.Compile(q6, &ExtraDummy{})
@@ -324,6 +331,7 @@ func TestMemExtra(t *testing.T) {
 		q7 := storage.Query{
 			Action:     storage.ActionReadAll,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.Gt("name", int(15))},
 		}
 		plan7, _ := conn.Compile(q7, &ExtraDummy{})
@@ -343,6 +351,7 @@ func TestMemExtra(t *testing.T) {
 		q8 := storage.Query{
 			Action:     storage.ActionReadAll,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.Gt("qty", 10)},
 		}
 		plan8, _ := conn.Compile(q8, &ExtraDummy{})
@@ -390,6 +399,7 @@ func TestMemExtra(t *testing.T) {
 			q := storage.Query{
 				Action:     storage.ActionReadAll,
 				Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 				Conditions: []storage.Condition{tc.cond},
 			}
 			plan, _ := conn.Compile(q, &ExtraDummy{})
@@ -427,6 +437,7 @@ func TestMemExtra(t *testing.T) {
 		q := storage.Query{
 			Action: storage.ActionReadAll,
 			Table:  "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Offset: 5,
 			Limit:  1,
 		}
@@ -453,7 +464,7 @@ func TestMemExtra(t *testing.T) {
 		plan, _ := conn.Compile(q, &item)
 		conn.Exec(plan.Query, plan.Args...)
 
-		qr := storage.Query{Action: storage.ActionReadOne, Table: "extra_dummy"}
+		qr := storage.Query{Action: storage.ActionReadOne, Table: "extra_dummy", Columns: storage.Columns(ExtraDummyModel.Fields)}
 		planr, _ := conn.Compile(qr, &ExtraDummy{})
 		scanner := conn.QueryRow(planr.Query, planr.Args...)
 
@@ -487,7 +498,7 @@ func TestMemExtra(t *testing.T) {
 		plan, _ := conn.Compile(q, &item)
 		conn.Exec(plan.Query, plan.Args...)
 
-		qr := storage.Query{Action: storage.ActionReadOne, Table: "extra_dummy"}
+		qr := storage.Query{Action: storage.ActionReadOne, Table: "extra_dummy", Columns: storage.Columns(ExtraDummyModel.Fields)}
 		planr, _ := conn.Compile(qr, &ExtraDummy{})
 		scanner := conn.QueryRow(planr.Query, planr.Args...)
 
@@ -530,6 +541,7 @@ func TestMemExtra(t *testing.T) {
 		q := storage.Query{
 			Action:     storage.ActionReadAll,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.IsNotNull("id")},
 		}
 		plan, _ := conn.Compile(q, &ExtraDummy{})
@@ -573,6 +585,7 @@ func TestMemExtra(t *testing.T) {
 			q := storage.Query{
 				Action:     storage.ActionReadAll,
 				Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 				Conditions: []storage.Condition{tc.cond},
 			}
 			plan, _ := conn.Compile(q, &ExtraDummy{})
@@ -610,6 +623,7 @@ func TestMemExtra(t *testing.T) {
 		q := storage.Query{
 			Action:     storage.ActionReadAll,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.Lt("name", "beta")},
 		}
 		plan, _ := conn.Compile(q, &ExtraDummy{})
@@ -641,6 +655,7 @@ func TestMemExtra(t *testing.T) {
 		q2 := storage.Query{
 			Action:     storage.ActionReadAll,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.Like("name", "%%")},
 		}
 		plan2, _ := conn.Compile(q2, &ExtraDummy{})
@@ -662,6 +677,7 @@ func TestMemExtra(t *testing.T) {
 		qr := storage.Query{
 			Action:     storage.ActionReadOne,
 			Table:      "extra_dummy",
+				Columns:    storage.Columns(ExtraDummyModel.Fields),
 			Conditions: []storage.Condition{storage.Eq("id", "nonexistent")},
 		}
 		plan, _ := conn.Compile(qr, &ExtraDummy{})
@@ -732,7 +748,7 @@ func TestMem_RollbackDiscards(t *testing.T) {
 		t.Fatalf("Rollback: %v", err)
 	}
 
-	qr := storage.Query{Action: storage.ActionReadAll, Table: e1.ModelName()}
+	qr := storage.Query{Action: storage.ActionReadAll, Table: e1.ModelName(), Columns: storage.Columns(e1.Schema())}
 	planr, _ := conn.Compile(qr, &conformance.Embedding{})
 	rows, err := conn.Query(planr.Query, planr.Args...)
 	if err != nil {
@@ -827,7 +843,7 @@ func TestMem_UpdateWritesColumnAbsentFromInsert(t *testing.T) {
 		t.Fatalf("update: %v", err)
 	}
 
-	qr := storage.Query{Action: storage.ActionReadAll, Table: d.ModelName()}
+	qr := storage.Query{Action: storage.ActionReadAll, Table: d.ModelName(), Columns: storage.Columns(d.Schema())}
 	pr, _ := conn.Compile(qr, &ExtraDummy{})
 	rows, err := conn.Query(pr.Query, pr.Args...)
 	if err != nil {

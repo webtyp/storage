@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"webtyp.com/fmt"
+	"webtyp.com/model"
 	"webtyp.com/storage"
 )
 
@@ -186,5 +187,29 @@ func TestErrors(t *testing.T) {
 	}
 	if storage.ErrNoRows.Error() != "no rows" {
 		t.Errorf("ErrNoRows string mismatch: got %q", storage.ErrNoRows.Error())
+	}
+	if !storage.IsReadWithoutColumns(storage.ErrReadWithoutColumns) {
+		t.Error("IsReadWithoutColumns(ErrReadWithoutColumns) should be true")
+	}
+	if storage.IsReadWithoutColumns(nil) || storage.IsReadWithoutColumns(fmt.Err("otro")) {
+		t.Error("IsReadWithoutColumns should be false for nil and other errors")
+	}
+}
+
+func TestColumns_FollowSchemaOrder(t *testing.T) {
+	schema := []model.Field{
+		{Name: "id"},
+		{Name: "name"},
+		{Name: "qty"},
+	}
+	cols := storage.Columns(schema)
+	want := []string{"id", "name", "qty"}
+	if len(cols) != len(want) {
+		t.Fatalf("len(Columns) = %d, want %d", len(cols), len(want))
+	}
+	for i := range want {
+		if cols[i] != want[i] {
+			t.Errorf("Columns[%d] = %q, want %q", i, cols[i], want[i])
+		}
 	}
 }

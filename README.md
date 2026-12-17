@@ -33,10 +33,14 @@ func main() {
 Queries are represented as agnostic structured values using `storage.Query`:
 
 ```go
-// Define a query to read widgets where qty is greater than 10 and sorting by name descending
+// Define a query to read widgets where qty is greater than 10 and sorting by name descending.
+// Every read (ActionReadOne, ActionReadAll) must name its columns explicitly so the result order
+// matches Pointers regardless of the table's physical column order; Compile returns
+// ErrReadWithoutColumns (detect with IsReadWithoutColumns) otherwise.
 q := storage.Query{
-	Action: storage.ActionReadAll,
-	Table:  "widgets",
+	Action:  storage.ActionReadAll,
+	Table:   "widgets",
+	Columns: storage.Columns(myModel.Schema()),
 	Conditions: []storage.Condition{
 		storage.Gt("qty", 10),
 		storage.Eq("active", true),

@@ -20,6 +20,7 @@
 | [TestResult_AffectedReportsItsCount](../tests/result_test.go) | rule |
 | [TestConditions](../tests/storage_helpers_test.go) | rule |
 | [TestErrors](../tests/storage_helpers_test.go) | rule |
+| [TestColumns_FollowSchemaOrder](../tests/storage_helpers_test.go) | Returns column names in the exact order of the model schema. |
 | [TestOrder](../tests/storage_helpers_test.go) | rule |
 | [TestScanAny](../tests/storage_helpers_test.go) | rule |
 | [TestTextSearch_RewriteFromStoredRow](../tests/text_search_test.go) | Rewrites a row's text_search from its stored values, in search form. |

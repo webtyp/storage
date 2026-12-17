@@ -103,6 +103,9 @@ func (e *engine) tableIndex(name string) int {
 }
 
 func (e *engine) Compile(q storage.Query, m model.Model) (storage.Plan, error) {
+	if (q.Action == storage.ActionReadOne || q.Action == storage.ActionReadAll) && len(q.Columns) == 0 {
+		return storage.Plan{}, storage.ErrReadWithoutColumns
+	}
 	return storage.Plan{Mode: q.Action, Query: "mem", Args: []any{&memPlan{q: q, m: m}}}, nil
 }
 

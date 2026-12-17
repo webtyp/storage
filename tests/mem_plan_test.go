@@ -28,7 +28,7 @@ func createPlan(t *testing.T, conn storage.Conn, d *ExtraDummy) storage.Plan {
 
 func countRows(t *testing.T, conn storage.Conn) int {
 	t.Helper()
-	plan, err := conn.Compile(storage.Query{Action: storage.ActionReadAll, Table: ExtraDummyModel.Name}, &ExtraDummy{})
+	plan, err := conn.Compile(storage.Query{Action: storage.ActionReadAll, Table: ExtraDummyModel.Name, Columns: storage.Columns(ExtraDummyModel.Fields)}, &ExtraDummy{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,7 +51,7 @@ func TestMem_ExecRunsThePlanItIsGiven(t *testing.T) {
 	conn := mem.New()
 	write := createPlan(t, conn, &ExtraDummy{Id: "a", Name: "A"})
 
-	read, err := conn.Compile(storage.Query{Action: storage.ActionReadAll, Table: ExtraDummyModel.Name}, &ExtraDummy{})
+	read, err := conn.Compile(storage.Query{Action: storage.ActionReadAll, Table: ExtraDummyModel.Name, Columns: storage.Columns(ExtraDummyModel.Fields)}, &ExtraDummy{})
 	if err != nil {
 		t.Fatal(err)
 	}

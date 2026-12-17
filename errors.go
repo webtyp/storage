@@ -49,3 +49,21 @@ func IsDuplicate(err error) bool {
 	}
 	return false
 }
+
+// readWithoutColumns is the concrete type of ErrReadWithoutColumns; IsReadWithoutColumns recognises it.
+type readWithoutColumns struct{}
+
+func (readWithoutColumns) Error() string {
+	return "storage: a read must name its columns: the table's physical order is not the model's"
+}
+
+// ErrReadWithoutColumns is what every Conn's Compile returns for an ActionReadOne or ActionReadAll with no Columns:
+// a SELECT * comes back in the table's physical order, which a migration changes, while callers scan in the
+// model's order. Name them with Columns(m.Schema()).
+var ErrReadWithoutColumns error = readWithoutColumns{}
+
+// IsReadWithoutColumns reports whether err is ErrReadWithoutColumns.
+func IsReadWithoutColumns(err error) bool {
+	_, ok := err.(readWithoutColumns)
+	return ok
+}

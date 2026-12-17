@@ -1,0 +1,8 @@
+{
+  "languages": ["es", "zh", "hi", "ar", "pt", "fr", "de", "ru"],
+  "keys": {
+    "storage/mem: duplicate key": ["", "", "", "", "", "", "", ""],
+    "storage/mem: duplicate value in": ["", "", "", "", "", "", "", ""],
+    "storage: text_search needs a primary key to rewrite a row": ["", "", "", "", "", "", "", ""]
+  }
+}

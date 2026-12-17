@@ -31,6 +31,7 @@ func Run(t *testing.T, f Factory) {
 	t.Run("read_one_no_match_is_not_found", func(t *testing.T) { readOneNoMatchIsNotFound(t, f) })
 	t.Run("read_all_returns_every_row", func(t *testing.T) { readAllReturnsEveryRow(t, f) })
 	t.Run("read_of_chosen_columns_returns_them_in_order", func(t *testing.T) { readOfChosenColumns(t, f) })
+	t.Run("read_without_columns_is_refused", func(t *testing.T) { readWithoutColumnsIsRefused(t, f) })
 	t.Run("read_all_filters_by_eq", func(t *testing.T) { readAllFiltersByEq(t, f) })
 	t.Run("read_all_ands_two_conditions", func(t *testing.T) { readAllAndsTwoConditions(t, f) })
 	t.Run("read_all_ors_conditions", func(t *testing.T) { readAllOrsConditions(t, f) })
@@ -80,7 +81,7 @@ func create(conn storage.Conn, w *Widget) (storage.Result, error) {
 }
 
 func readOne(conn storage.Conn, w *Widget, conds ...storage.Condition) error {
-	q := storage.Query{Action: storage.ActionReadOne, Table: w.ModelName(), Conditions: conds, Limit: 1}
+	q := storage.Query{Action: storage.ActionReadOne, Table: w.ModelName(), Columns: storage.Columns(w.Schema()), Conditions: conds, Limit: 1}
 	plan, err := conn.Compile(q, w)
 	if err != nil {
 		return err
@@ -91,6 +92,7 @@ func readOne(conn storage.Conn, w *Widget, conds ...storage.Condition) error {
 func readAll(conn storage.Conn, w *Widget, conds []storage.Condition, order []storage.Order, limit, offset int) ([]*Widget, error) {
 	q := storage.Query{
 		Action: storage.ActionReadAll, Table: w.ModelName(),
+		Columns:    storage.Columns(w.Schema()),
 		Conditions: conds, OrderBy: order, Limit: limit, Offset: offset,
 	}
 	plan, err := conn.Compile(q, w)
@@ -421,7 +423,7 @@ func createEmbedding(conn storage.Conn, e *Embedding) error {
 }
 
 func readOneEmbedding(conn storage.Conn, e *Embedding, conds ...storage.Condition) error {
-	q := storage.Query{Action: storage.ActionReadOne, Table: e.ModelName(), Conditions: conds, Limit: 1}
+	q := storage.Query{Action: storage.ActionReadOne, Table: e.ModelName(), Columns: storage.Columns(e.Schema()), Conditions: conds, Limit: 1}
 	plan, err := conn.Compile(q, e)
 	if err != nil {
 		return err
@@ -432,6 +434,7 @@ func readOneEmbedding(conn storage.Conn, e *Embedding, conds ...storage.Conditio
 func readAllEmbeddings(conn storage.Conn, e *Embedding, conds []storage.Condition, order []storage.Order, limit, offset int) ([]*Embedding, error) {
 	q := storage.Query{
 		Action: storage.ActionReadAll, Table: e.ModelName(),
+		Columns:    storage.Columns(e.Schema()),
 		Conditions: conds, OrderBy: order, Limit: limit, Offset: offset,
 	}
 	plan, err := conn.Compile(q, e)
@@ -713,5 +716,17 @@ func readOfChosenColumns(t *testing.T, f Factory) {
 	}
 	if note != "n1" || id != "w1" {
 		t.Errorf("got note=%q id=%q, want note=n1 id=w1", note, id)
+	}
+}
+
+// readWithoutColumnsIsRefused: a read that names no columns would come back in the table's physical order.
+func readWithoutColumnsIsRefused(t *testing.T, f Factory) {
+	conn := f.New(t, &Widget{})
+	w := &Widget{}
+	for _, a := range []storage.Action{storage.ActionReadOne, storage.ActionReadAll} {
+		_, err := conn.Compile(storage.Query{Action: a, Table: w.ModelName()}, w)
+		if !storage.IsReadWithoutColumns(err) {
+			t.Fatalf("Compile(%v without Columns) = %v, want ErrReadWithoutColumns", a, err)
+		}
 	}
 }
