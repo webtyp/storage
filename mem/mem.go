@@ -103,7 +103,7 @@ func (e *engine) tableIndex(name string) int {
 }
 
 func (e *engine) Compile(q storage.Query, m model.Model) (storage.Plan, error) {
-	if (q.Action == storage.ActionReadOne || q.Action == storage.ActionReadAll) && len(q.Columns) == 0 {
+	if (q.Action == storage.ActionReadOne || q.Action == storage.ActionReadAll) && len(q.Columns) == 0 && len(q.Aggregates) == 0 {
 		return storage.Plan{}, storage.ErrReadWithoutColumns
 	}
 	return storage.Plan{Mode: q.Action, Query: "mem", Args: []any{&memPlan{q: q, m: m}}}, nil
@@ -291,11 +291,18 @@ func (e *engine) QueryRow(query string, args ...any) storage.Scanner {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	q := p.q
-	rows := applyOffsetLimit(applyOrder(e.match(q.Table, q.Conditions), q.OrderBy), q.Offset, 1)
+	matched := e.match(q.Table, q.Conditions)
+	var cols []string
+	if len(q.Aggregates) > 0 {
+		matched, cols = applyAggregates(matched, q)
+	} else {
+		cols = readColumns(q, p.m)
+	}
+	rows := applyOffsetLimit(applyOrder(matched, q.OrderBy), q.Offset, 1)
 	if len(rows) == 0 {
 		return &memScanner{err: storage.ErrNoRows}
 	}
-	return &memScanner{row: copyRow(rows[0]), columns: readColumns(q, p.m)}
+	return &memScanner{row: copyRow(rows[0]), columns: cols}
 }
 
 func (e *engine) Query(query string, args ...any) (storage.Rows, error) {
@@ -306,12 +313,19 @@ func (e *engine) Query(query string, args ...any) (storage.Rows, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	q := p.q
-	rows := applyOffsetLimit(applyOrder(e.match(q.Table, q.Conditions), q.OrderBy), q.Offset, q.Limit)
+	matched := e.match(q.Table, q.Conditions)
+	var cols []string
+	if len(q.Aggregates) > 0 {
+		matched, cols = applyAggregates(matched, q)
+	} else {
+		cols = readColumns(q, p.m)
+	}
+	rows := applyOffsetLimit(applyOrder(matched, q.OrderBy), q.Offset, q.Limit)
 	out := make([]dbRow, len(rows))
 	for i, r := range rows {
 		out[i] = copyRow(r) // the caller scans after the lock is released
 	}
-	return &memRows{rows: out, columns: readColumns(q, p.m), idx: -1}, nil
+	return &memRows{rows: out, columns: cols, idx: -1}, nil
 }
 
 // copyRow detaches a row from storage so a later Update cannot change what a caller is scanning.
@@ -685,3 +699,86 @@ var (
 	_ storage.Scanner         = (*memScanner)(nil)
 	_ storage.Rows            = (*memRows)(nil)
 )
+
+// applyAggregates computes COUNT(*) and SUM(col) grouped by q.GroupBy without using maps (TinyGo WASM-safe).
+func applyAggregates(rows []dbRow, q storage.Query) ([]dbRow, []string) {
+	cols := make([]string, 0, len(q.Columns)+len(q.Aggregates))
+	cols = append(cols, q.Columns...)
+	aggCols := make([]string, len(q.Aggregates))
+	for i := range q.Aggregates {
+		name := fmt.Sprintf("__agg_%d", i)
+		aggCols[i] = name
+		cols = append(cols, name)
+	}
+	if len(q.GroupBy) == 0 {
+		out := make(dbRow, 0, len(cols))
+		for i, a := range q.Aggregates {
+			out = append(out, dbCell{col: aggCols[i], val: evalAggregate(rows, a)})
+		}
+		return []dbRow{out}, cols
+	}
+	type group struct {
+		keys []any
+		rows []dbRow
+	}
+	var groups []group
+	for _, r := range rows {
+		keys := make([]any, len(q.GroupBy))
+		for i, col := range q.GroupBy {
+			v, _ := r.get(col)
+			keys[i] = v
+		}
+		found := -1
+		for gi := range groups {
+			same := true
+			for ki := range keys {
+				if !equalAny(groups[gi].keys[ki], keys[ki]) {
+					same = false
+					break
+				}
+			}
+			if same {
+				found = gi
+				break
+			}
+		}
+		if found == -1 {
+			groups = append(groups, group{keys: keys, rows: []dbRow{r}})
+		} else {
+			groups[found].rows = append(groups[found].rows, r)
+		}
+	}
+	result := make([]dbRow, 0, len(groups))
+	for _, g := range groups {
+		row := make(dbRow, 0, len(cols))
+		for _, col := range q.Columns {
+			v, _ := g.rows[0].get(col)
+			row = append(row, dbCell{col: col, val: v})
+		}
+		for i, a := range q.Aggregates {
+			row = append(row, dbCell{col: aggCols[i], val: evalAggregate(g.rows, a)})
+		}
+		result = append(result, row)
+	}
+	return result, cols
+}
+
+func evalAggregate(rows []dbRow, a storage.Aggregate) any {
+	switch a.Op() {
+	case storage.AggCount:
+		return int64(len(rows))
+	case storage.AggSum:
+		var total float64
+		for _, r := range rows {
+			v, ok := r.get(a.Column())
+			if !ok {
+				continue
+			}
+			if f, ok := toFloat(v); ok {
+				total += f
+			}
+		}
+		return total
+	}
+	return int64(0)
+}

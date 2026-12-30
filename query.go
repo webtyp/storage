@@ -32,6 +32,7 @@ type Query struct {
 	Action     Action
 	Table      string
 	Columns    []string
+	Aggregates []Aggregate
 	Values     []any
 	Conditions []Condition
 	OrderBy    []Order
