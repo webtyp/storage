@@ -39,6 +39,7 @@ func Run(t *testing.T, f Factory) {
 	t.Run("read_all_orders_asc_and_desc", func(t *testing.T) { readAllOrdersAscDesc(t, f) })
 	t.Run("read_all_applies_limit_and_offset", func(t *testing.T) { readAllLimitOffset(t, f) })
 	t.Run("comparison_operators_filter", func(t *testing.T) { comparisonOperatorsFilter(t, f) })
+	t.Run("a_named_value_type_is_never_silently_unmatched", func(t *testing.T) { namedValueTypeIsNeverSilent(t, f) })
 	t.Run("in_operator_filters", func(t *testing.T) { inOperatorFilters(t, f) })
 	t.Run("ilike_ignores_case", func(t *testing.T) { ilikeIgnoresCase(t, f) })
 	t.Run("update_changes_matched_rows_only", func(t *testing.T) { updateChangesMatchedOnly(t, f) })
@@ -317,6 +318,18 @@ func ilikeIgnoresCase(t *testing.T, f Factory) {
 	none, err := readAll(conn, &Widget{}, []storage.Condition{storage.ILike("name", "%zzz%")}, nil, 0, 0)
 	if err != nil || len(none) != 0 {
 		t.Errorf("ILike with no match: got %+v, %v", none, err)
+	}
+}
+
+// widgetName is a named string, as a module declares for a state or a kind.
+type widgetName string
+
+// A backend either matches it (SQL drivers convert it) or says it cannot; "no rows" would be a wrong answer.
+func namedValueTypeIsNeverSilent(t *testing.T, f Factory) {
+	conn := setup(t, f, &Widget{Id: "a", Name: "alpha", Qty: 1, Active: true})
+	got, err := readAll(conn, &Widget{}, []storage.Condition{storage.Eq("name", widgetName("alpha"))}, nil, 0, 0)
+	if err == nil && len(got) != 1 {
+		t.Errorf("Eq with a named string: want the row or an error, got %d rows and no error", len(got))
 	}
 }
 

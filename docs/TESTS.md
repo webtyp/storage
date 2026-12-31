@@ -26,3 +26,4 @@
 | [TestTextSearch_RewriteFromStoredRow](../tests/text_search_test.go) | Rewrites a row's text_search from its stored values, in search form. |
 | [TestTextSearch_RewriteOnlyMatchingRows](../tests/text_search_test.go) | Rows that do not match the conditions keep their text_search. |
 | [TestTextSearch_RewriteMixesNewValuesWithStoredOnes](../tests/text_search_test.go) | Fields being updated use the new value, the others the stored one. |
+| [TestCheckConditionValues](../tests/condition_values_test.go) | A value that mem or the browser database cannot compare is an error naming the column, never "no rows". |

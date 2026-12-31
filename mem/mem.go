@@ -106,6 +106,9 @@ func (e *engine) Compile(q storage.Query, m model.Model) (storage.Plan, error) {
 	if (q.Action == storage.ActionReadOne || q.Action == storage.ActionReadAll) && len(q.Columns) == 0 && len(q.Aggregates) == 0 {
 		return storage.Plan{}, storage.ErrReadWithoutColumns
 	}
+	if err := storage.CheckConditionValues(q.Conditions); err != nil {
+		return storage.Plan{}, err
+	}
 	return storage.Plan{Mode: q.Action, Query: "mem", Args: []any{&memPlan{q: q, m: m}}}, nil
 }
 
@@ -419,6 +422,12 @@ func inSlice(v any, listVal any) bool {
 			}
 		}
 	case []int64:
+		for _, it := range l {
+			if equalAny(v, it) {
+				return true
+			}
+		}
+	case []float64:
 		for _, it := range l {
 			if equalAny(v, it) {
 				return true
