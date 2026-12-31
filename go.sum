@@ -1,4 +1,14 @@
-webtyp.com/fmt v1.0.3 h1:Tb9ZRKOwrRpy+ySEC9mXDEXRH+nsKZA4QZhdmw2hC8I=
-webtyp.com/fmt v1.0.3/go.mod h1:FmTxx713R45J21kbH5JOmKGaaCap3fJPA9Yl2n4Ch7U=
+webtyp.com/calendar v0.1.1 h1:/omb6BqN2P4eMh2MPPFHUE/28J7TDNi4eug8gm0qLYI=
+webtyp.com/calendar v0.1.1/go.mod h1:vFKIpJSQhMMzXQBXcGsHjnxA8HdLtF/RmNlYFqgQ7Vs=
+webtyp.com/context v0.0.25 h1:yph/bcooNfMiXcISDaFeeybKGqcIqqjfZONOEgprx6c=
+webtyp.com/context v0.0.25/go.mod h1:jHpaG59xa+S6O1ZVqAwP5fJcI8qHZWOiJ1EarPr+in0=
+webtyp.com/fmt v1.0.6 h1:fgi8PhWNRm6CM/hxCxAuQsVxXc5ms4VeMdHSMO4obIw=
+webtyp.com/fmt v1.0.6/go.mod h1:FmTxx713R45J21kbH5JOmKGaaCap3fJPA9Yl2n4Ch7U=
+webtyp.com/js v0.1.15 h1:BJbulGvBc3vr5N1ADSOLFW105qxrHHhfuTxb0WE5SbY=
+webtyp.com/js v0.1.15/go.mod h1:X05JRShdgyOlTYsIgu+8MwijUoxcCffMsLmFsjRk0tk=
+webtyp.com/lang v0.1.31 h1:JThis2CKxkpYs5NEMA3QQ6AAV4ntx0cD2KNEW5DcWlI=
+webtyp.com/lang v0.1.31/go.mod h1:xSmfZOvn2xTRnqVx24/Js25nMG74/VJg1pefjXjjpao=
 webtyp.com/model v0.3.0 h1:2tueguJVCqVQPxrZV2T00F/j0A9333BDOC6kuly19Kg=
 webtyp.com/model v0.3.0/go.mod h1:UQYKPyr+VmirnvSoWNmFgUDAijSlT2x3Ynn/QpUbkoU=
+webtyp.com/time v0.7.2 h1:0jn+bzpiSnjJA1uINlpPz7KVg3YkmGXyghbba8j+pJg=
+webtyp.com/time v0.7.2/go.mod h1:sYoD7lCY1Fv1U2RcHNXmPh2lfuSAUnEGLBQWw9/bezo=

@@ -7,6 +7,7 @@ import (
 	"webtyp.com/fmt"
 	"webtyp.com/model"
 	"webtyp.com/storage"
+	"webtyp.com/time"
 )
 
 // Factory builds, for ONE clause, a fresh storage.Conn whose Widget table already exists and is
@@ -278,6 +279,9 @@ func comparisonOperatorsFilter(t *testing.T, f Factory) {
 		{"Gte", storage.Gte("qty", 2), []string{"w2", "w3"}},
 		{"Lt", storage.Lt("qty", 3), []string{"w1", "w2"}},
 		{"Lte", storage.Lte("qty", 2), []string{"w1", "w2"}},
+		{"Eq with an instant", storage.Eq("qty", time.Nano(2)), []string{"w2"}},
+		{"Gte with an instant", storage.Gte("qty", time.Nano(2)), []string{"w2", "w3"}},
+		{"Lt with an instant in seconds", storage.Lt("qty", time.Unix(3)), []string{"w1", "w2"}},
 	}
 	for _, c := range cases {
 		got, err := readAll(conn, &Widget{}, []storage.Condition{c.cond}, nil, 0, 0)
